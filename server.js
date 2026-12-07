@@ -151,20 +151,70 @@ io.on('connection', async (socket) => {
     });
 
     try {
-        const allMessages = await Message.find().read('primary').sort({ timestamp: 1, _id: 1 });
-        
-        if (allMessages.length > 70) {
-            const recentMessages = allMessages.slice(-70);
-            socket.emit('loadHistory', recentMessages);
-            setTimeout(() => {
-                socket.emit('loadHistory', allMessages);
-            }, 800);
-        } else {
-            socket.emit('loadHistory', allMessages);
-        }
+        const PAGE_SIZE = 40;
+        const totalCount = await Message.countDocuments();
+        const skipCount = Math.max(0, totalCount - PAGE_SIZE);
+        const recentMessages = await Message.find({}, { image: 0 })
+            .sort({ timestamp: 1, _id: 1 })
+            .skip(skipCount)
+            .limit(PAGE_SIZE)
+            .lean();
+
+        const formatted = recentMessages.map(m => ({
+            ...m,
+            image: '',
+            hasImage: Boolean(m.image || m.hasImage)
+        }));
+
+        socket.emit('loadHistory', {
+            messages: formatted,
+            hasMoreOlder: skipCount > 0,
+            oldestTimestamp: formatted.length > 0 ? formatted[0].timestamp : null
+        });
     } catch (err) {
         console.log('History load error:', err);
     }
+
+    socket.on('loadOlderMessages', async ({ beforeTimestamp, excludeIds = [] }) => {
+        try {
+            const query = beforeTimestamp ? { timestamp: { $lt: new Date(beforeTimestamp) } } : {};
+            const olderDocs = await Message.find(query, { image: 0 })
+                .sort({ timestamp: -1, _id: -1 })
+                .limit(40)
+                .lean();
+
+            const filtered = olderDocs
+                .filter(m => !excludeIds.includes(m.id))
+                .reverse()
+                .map(m => ({
+                    ...m,
+                    image: '',
+                    hasImage: Boolean(m.image || m.hasImage)
+                }));
+
+            const remainingCount = filtered.length > 0
+                ? await Message.countDocuments({ timestamp: { $lt: new Date(filtered[0].timestamp) } })
+                : 0;
+
+            socket.emit('olderMessagesLoaded', {
+                messages: filtered,
+                hasMoreOlder: remainingCount > 0
+            });
+        } catch (err) {
+            console.log('Load older error:', err);
+        }
+    });
+
+    socket.on('fetchMessageImage', async (messageId) => {
+        try {
+            const doc = await Message.findOne({ id: messageId }, { id: 1, image: 1 }).lean();
+            if (doc && doc.image) {
+                socket.emit('messageImageLoaded', { id: doc.id, image: doc.image });
+            }
+        } catch (err) {
+            console.log('Fetch image error:', err);
+        }
+    });
 
     socket.on('chatMessage', async (data) => {
         try {
@@ -187,7 +237,11 @@ io.on('connection', async (socket) => {
             });
 
             await newMessage.save();
-            io.emit('message', newMessage);
+            const outMsg = newMessage.toObject();
+            if (outMsg.image) {
+                outMsg.hasImage = true;
+            }
+            io.emit('message', outMsg);
         } catch (err) {
             console.log('❌ MESSAGE SAVE ERROR:', err);
         }
