@@ -81,7 +81,7 @@
         .chat-container { 
             width: 100%; max-width: 450px; height: 100vh; height: 100dvh; margin: 0 auto;
             background: linear-gradient(135deg, #ffe6eb 0%, #ffc2d1 100%); 
-            display: flex; flex-direction: column; position: relative; overflow: hidden; 
+            display: flex; flex-direction: column; position: fixed; top: 0; left: 0; right: 0; overflow: hidden; 
         }
         
         .chat-header { 
@@ -112,17 +112,28 @@
             text-transform: uppercase; letter-spacing: 0.5px;
         }
         
-        .message-wrapper { display: flex; flex-direction: column; max-width: 80%; position: relative; cursor: pointer; margin-bottom: 4px; }
+        .message-wrapper {
+            display: flex;
+            flex-direction: column;
+            max-width: 80%;
+            position: relative;
+            cursor: pointer;
+            margin-bottom: 4px;
+            touch-action: pan-y;
+            user-select: none;
+            -webkit-user-select: none;
+            will-change: transform;
+        }
         .message-wrapper.sent { align-self: flex-end; }
         .message-wrapper.received { align-self: flex-start; }
 
         .sender-name { font-size: 11px; color: #ad1457; font-weight: bold; margin-bottom: 2px; margin-left: 4px; }
-        .reply-preview-box { background: rgba(255,255,255,0.6); border-left: 4px solid #d81b60; padding: 4px 8px; border-radius: 4px; font-size: 11px; margin-bottom: 4px; color: #555; }
+        .reply-preview-box { background: rgba(255,255,255,0.6); border-left: 4px solid #d81b60; padding: 4px 8px; border-radius: 4px; font-size: 11px; margin-bottom: 4px; color: #555; cursor: pointer; transition: background 0.15s ease; }
+        .reply-preview-box:hover { background: rgba(255,255,255,0.85); }
 
         .message-box { padding: 6px 10px 4px 10px; border-radius: 12px; position: relative; word-wrap: break-word; font-size: 14px; line-height: 18px; color: #111b21; }
         .sent .message-box { background: linear-gradient(135deg, #ff4081 0%, #f50057 100%); color: #ffffff; border-top-right-radius: 0; }
         .received .message-box { background-color: #ffffff; border-top-left-radius: 0; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
-
 
         .msg-reactions { display: flex; gap: 3px; position: absolute; bottom: -10px; right: 10px; background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 1px 6px; font-size: 11px; box-shadow: 0 1px 3px rgba(0,0,0,0.15); z-index: 5; }
 
@@ -180,13 +191,6 @@
             outline: 2px solid #ffeb3b;
             box-shadow: 0 0 0 5px rgba(255, 64, 129, 0.35);
             transition: box-shadow 0.35s ease;
-        }
-        .reply-preview-box {
-            cursor: pointer;
-            transition: background 0.15s ease;
-        }
-        .reply-preview-box:hover {
-            background: rgba(255,255,255,0.85);
         }
 
         /* Screen-bounded Long-Press Floating Menu */
@@ -299,6 +303,7 @@
             gap: 4px;
             max-height: 195px;
             overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
         }
         .emoji-pack-item {
             font-size: 20px;
@@ -315,7 +320,6 @@
             background: #fce4ec;
             transform: scale(1.15);
         }
-
     </style>
 </head>
 <body>
@@ -334,7 +338,7 @@
     <div class="note-card">
         <h3>💖 Special Love Note 💖</h3>
         <p id="noteModalText">Loading note...</p>
-        <button onclick="closeNoteModal()">Got it ❤️</button>
+        <button type="button" onclick="closeNoteModal()">Got it ❤️</button>
     </div>
 </div>
 
@@ -345,7 +349,7 @@
             <div class="scratch-text" id="scratchModalText">Loading...</div>
             <canvas id="scratchCanvas" width="270" height="160"></canvas>
         </div>
-        <button onclick="closeScratchModal()">Close ❤️</button>
+        <button type="button" onclick="closeScratchModal()">Close ❤️</button>
     </div>
 </div>
 
@@ -357,10 +361,10 @@
     </div>
     
     <div class="call-controls">
-        <button id="muteBtn" class="control-btn" onclick="toggleMute()" title="Mute">🎤</button>
-        <button id="speakerBtn" class="control-btn" onclick="toggleSpeaker()" title="Speaker">🔊</button>
-        <button id="acceptCallBtn" class="btn-call-accept" onclick="acceptCall()" style="display:none;">Accept</button>
-        <button id="endCallBtn" class="btn-call-reject" onclick="endCall()">End</button>
+        <button type="button" id="muteBtn" class="control-btn" onclick="toggleMute()" title="Mute">🎤</button>
+        <button type="button" id="speakerBtn" class="control-btn" onclick="toggleSpeaker()" title="Speaker">🔊</button>
+        <button type="button" id="acceptCallBtn" class="btn-call-accept" onclick="acceptCall()" style="display:none;">Accept</button>
+        <button type="button" id="endCallBtn" class="btn-call-reject" onclick="endCall()">End</button>
     </div>
 </div>
 
@@ -372,10 +376,10 @@
             <div class="love-counter" id="loveCounter" onclick="resetLoveDate()" title="Click to change start date">⏳ Loading days...</div>
         </div>
         <div class="header-actions">
-            <button class="call-btn" onclick="startCall()" title="Voice Call">📞</button>
-            <button class="btn-scratch" onclick="setScratchCard()" title="Set Scratch Card">SCRATCH</button>
-            <button class="btn-note" onclick="setSpecialNote()" title="Set Special Note">NOTE</button>
-            <button class="btn-name" onclick="changeUsername()">NAME</button>
+            <button type="button" class="call-btn" onclick="startCall()" title="Voice Call">📞</button>
+            <button type="button" class="btn-scratch" onclick="setScratchCard()" title="Set Scratch Card">SCRATCH</button>
+            <button type="button" class="btn-note" onclick="setSpecialNote()" title="Set Special Note">NOTE</button>
+            <button type="button" class="btn-name" onclick="changeUsername()">NAME</button>
         </div>
     </div>
 
@@ -387,25 +391,25 @@
         <div>
             <strong id="replyUser">Name</strong>: <span id="replyText">Message text...</span>
         </div>
-        <button onclick="cancelReply()">✖</button>
+        <button type="button" onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" onclick="cancelReply()">✖</button>
     </div>
 
     <div class="chat-input-area">
         <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="handleImageSelect(event)">
-        <button class="attach-btn" onclick="document.getElementById('imageInput').click()" title="Send Photo">📎</button>
+        <button type="button" class="attach-btn" onpointerdown="preserveKeyboardOnAction()" onmousedown="preserveKeyboardOnAction()" onclick="document.getElementById('imageInput').click()" title="Send Photo">📎</button>
         <input type="text" id="msgInput" placeholder="Type a message..." oninput="handleTyping()" onkeypress="handleKeyPress(event)">
-        <button class="send-btn" onclick="sendMessage()">➤</button>
+        <button type="button" class="send-btn" onpointerdown="preserveKeyboardOnAction()" onmousedown="preserveKeyboardOnAction()" onclick="sendMessage()">➤</button>
     </div>
 </div>
 
 <div id="longPressMenu" onclick="event.stopPropagation()">
     <div class="lp-reactions">
-        <span onclick="triggerLongPressReaction('❤️')">❤️</span>
-        <span onclick="triggerLongPressReaction('👍')">👍</span>
-        <span onclick="triggerLongPressReaction('😂')">😂</span>
-        <span onclick="triggerLongPressReaction('😮')">😮</span>
-        <span onclick="triggerLongPressReaction('😢')">😢</span>
-        <span class="lp-more-btn" title="More Emojis" onclick="openEmojiPackFromLongPress(event)">+</span>
+        <span onpointerdown="event.preventDefault(); preserveKeyboardOnAction();" onmousedown="event.preventDefault(); preserveKeyboardOnAction();" onclick="triggerLongPressReaction('❤️')">❤️</span>
+        <span onpointerdown="event.preventDefault(); preserveKeyboardOnAction();" onmousedown="event.preventDefault(); preserveKeyboardOnAction();" onclick="triggerLongPressReaction('👍')">👍</span>
+        <span onpointerdown="event.preventDefault(); preserveKeyboardOnAction();" onmousedown="event.preventDefault(); preserveKeyboardOnAction();" onclick="triggerLongPressReaction('😂')">😂</span>
+        <span onpointerdown="event.preventDefault(); preserveKeyboardOnAction();" onmousedown="event.preventDefault(); preserveKeyboardOnAction();" onclick="triggerLongPressReaction('😮')">😮</span>
+        <span onpointerdown="event.preventDefault(); preserveKeyboardOnAction();" onmousedown="event.preventDefault(); preserveKeyboardOnAction();" onclick="triggerLongPressReaction('😢')">😢</span>
+        <span class="lp-more-btn" title="More Emojis" onpointerdown="event.preventDefault(); preserveKeyboardOnAction(1200);" onmousedown="event.preventDefault(); preserveKeyboardOnAction(1200);" onclick="openEmojiPackFromLongPress(event)">+</span>
     </div>
     <div id="lpActionsContainer" class="lp-actions"></div>
 </div>
@@ -414,7 +418,7 @@
     <div class="emoji-pack-card" onclick="event.stopPropagation()">
         <div class="emoji-pack-header">
             <span>💖 Choose Reaction Emoji</span>
-            <button type="button" class="emoji-pack-close" onclick="closeEmojiPack()">✖</button>
+            <button type="button" class="emoji-pack-close" onpointerdown="event.preventDefault(); preserveKeyboardOnAction();" onclick="closeEmojiPack()">✖</button>
         </div>
         <div id="emojiPackGrid" class="emoji-pack-grid"></div>
     </div>
@@ -442,6 +446,7 @@
                 }
                 socket.emit('getSpecialNote', myUsername);
                 socket.emit('markAsRead', myUsername);
+                syncViewportHeight();
             }, 800);
 
         } else {
@@ -482,7 +487,11 @@
         if (e.key === 'Enter') { e.preventDefault(); checkPasscode(); }
     }
 
-    const socket = io();
+    const socket = io({
+        transports: ['websocket', 'polling'],
+        reconnection: true,
+        reconnectionAttempts: Infinity
+    });
     let myUsername = localStorage.getItem('chatUsername') || 'User_' + Math.floor(Math.random() * 1000);
     localStorage.setItem('chatUsername', myUsername);
 
@@ -613,6 +622,7 @@
     setInterval(updateLoveCounter, 1000 * 60 * 60); 
     window.addEventListener('DOMContentLoaded', updateLoveCounter);
 
+    const chatContainerEl = document.querySelector('.chat-container');
     const chatBox = document.getElementById('chatBox');
     const msgInput = document.getElementById('msgInput');
     const onlineCount = document.getElementById('onlineCount');
@@ -621,10 +631,73 @@
 
     let typingTimeout;
     let selectedReply = null;
+    let activeKeyboardLockUntil = 0;
     let localStream, peerConnection, incomingSignalData;
     let callTimerInterval, secondsElapsed = 0;
     let isSpeakerOn = false;
     let isCallConnected = false;
+
+    function preserveKeyboardOnAction(durationMs = 950) {
+        if (document.activeElement === msgInput || Date.now() < activeKeyboardLockUntil) {
+            activeKeyboardLockUntil = Math.max(activeKeyboardLockUntil, Date.now() + durationMs);
+        }
+    }
+
+    function restoreKeyboardFocusIfNeeded() {
+        if (Date.now() < activeKeyboardLockUntil) {
+            if (document.activeElement !== msgInput) {
+                try { msgInput.focus({ preventScroll: true }); } catch (_) {
+                    try { msgInput.focus(); } catch (__) {}
+                }
+            }
+        }
+    }
+
+    function syncViewportHeight() {
+        window.scrollTo(0, 0);
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+        if (chatContainerEl) {
+            if (window.visualViewport) {
+                chatContainerEl.style.height = `${window.visualViewport.height}px`;
+                chatContainerEl.style.top = `${window.visualViewport.offsetTop}px`;
+            } else {
+                chatContainerEl.style.height = `${window.innerHeight}px`;
+                chatContainerEl.style.top = '0px';
+            }
+        }
+        scrollToBottom();
+    }
+
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncViewportHeight);
+        window.visualViewport.addEventListener('scroll', syncViewportHeight);
+    }
+    window.addEventListener('resize', syncViewportHeight);
+    window.addEventListener('scroll', () => {
+        if (window.scrollY !== 0 || window.scrollX !== 0) {
+            window.scrollTo(0, 0);
+        }
+    });
+
+    msgInput.addEventListener('focus', () => {
+        setTimeout(() => {
+            syncViewportHeight();
+            scrollToBottom();
+        }, 80);
+        setTimeout(() => {
+            syncViewportHeight();
+            scrollToBottom();
+        }, 300);
+    });
+
+    msgInput.addEventListener('blur', () => {
+        if (Date.now() < activeKeyboardLockUntil) {
+            setTimeout(() => {
+                restoreKeyboardFocusIfNeeded();
+            }, 15);
+        }
+    });
 
     const callOverlay = document.getElementById('callOverlay');
     const callStatusTitle = document.getElementById('callStatusTitle');
@@ -896,8 +969,12 @@
     });
 
     function sendReaction(id, emoji) {
+        preserveKeyboardOnAction(900);
         socket.emit('reactMessage', { id, user: myUsername, emoji });
         closeAllActions();
+        setTimeout(() => {
+            restoreKeyboardFocusIfNeeded();
+        }, 25);
     }
 
     function updateReactionsUI(wrapper, reactions) {
@@ -982,7 +1059,7 @@
             : '';
         let isDeleted = data.text === '🚫 This message was deleted';
 
-                let ticksHTML = '';
+        let ticksHTML = '';
         if (isMe && !isDeleted) {
             let tickSymbol = (data.status === 'sent') ? '✓' : '✓✓';
             let tickColor = (data.status === 'read') ? '#ffeb3b' : '#fce4ec';
@@ -1015,6 +1092,11 @@
 
     function closeAllActions() { closeLongPressMenu(); }
 
+    if (chatBox) {
+        chatBox.addEventListener('scroll', () => {
+            closeLongPressMenu();
+        }, { passive: true });
+    }
 
     // ✨ LONG-PRESS MENU (INSIDE SCREEN), SWIPE REPLY (KEYBOARD SAFE) & EMOJI PACK
     const FULL_REACTION_EMOJIS = [
@@ -1032,12 +1114,13 @@
         if (!grid || grid.dataset.ready === '1') return;
         grid.dataset.ready = '1';
         grid.innerHTML = FULL_REACTION_EMOJIS.map(em =>
-            `<span class="emoji-pack-item" onclick="pickEmojiFromPack('${em}')">${em}</span>`
+            `<span class="emoji-pack-item" onpointerdown="event.preventDefault(); preserveKeyboardOnAction(1000);" onmousedown="event.preventDefault(); preserveKeyboardOnAction(1000);" onclick="pickEmojiFromPack('${em}')">${em}</span>`
         ).join('');
     }
 
     function openEmojiPack(messageId, event) {
         if (event) event.stopPropagation();
+        preserveKeyboardOnAction(1200);
         emojiTargetMessageId = messageId;
         renderEmojiPackGrid();
         document.getElementById('emojiPackModal').style.display = 'flex';
@@ -1045,6 +1128,7 @@
 
     function openEmojiPackFromLongPress(event) {
         if (event) event.stopPropagation();
+        preserveKeyboardOnAction(1200);
         const targetId = longPressTarget ? longPressTarget.id : null;
         closeLongPressMenu();
         if (targetId) openEmojiPack(targetId, event);
@@ -1054,6 +1138,9 @@
         if (event && event.target !== document.getElementById('emojiPackModal')) return;
         emojiTargetMessageId = null;
         document.getElementById('emojiPackModal').style.display = 'none';
+        setTimeout(() => {
+            restoreKeyboardFocusIfNeeded();
+        }, 25);
     }
 
     function pickEmojiFromPack(emoji) {
@@ -1075,11 +1162,15 @@
     function closeLongPressMenu() {
         longPressTarget = null;
         const menu = document.getElementById('longPressMenu');
-        if (menu) menu.classList.remove('open');
+        if (menu) {
+            menu.classList.remove('open');
+            menu.style.visibility = '';
+        }
     }
 
     function openLongPressMenu(msgData, anchorEl) {
         if (!msgData || msgData.text === '🚫 This message was deleted' || !anchorEl) return;
+        preserveKeyboardOnAction(900);
         longPressTarget = msgData;
         const menu = document.getElementById('longPressMenu');
         const actionsDiv = document.getElementById('lpActionsContainer');
@@ -1089,7 +1180,7 @@
         const safeReply = replyLabel.replace(/'/g, "\\'");
         const safeText = (msgData.text || '').replace(/'/g, "\\'");
 
-        let btns = `<span class="lp-action-btn" title="Reply" onclick="closeLongPressMenu(); setReply('${safeUser}', '${safeReply}', '${msgData.id}')">↩️</span>`;
+        let btns = `<span class="lp-action-btn" title="Reply" onpointerdown="event.preventDefault(); preserveKeyboardOnAction(900);" onmousedown="event.preventDefault(); preserveKeyboardOnAction(900);" onclick="closeLongPressMenu(); setReply('${safeUser}', '${safeReply}', '${msgData.id}')">↩️</span>`;
         if (isMe && msgData.text) {
             btns += `<span class="lp-action-btn" title="Edit" onclick="closeLongPressMenu(); editMessage('${msgData.id}', '${safeText}')">✏️</span>`;
         }
@@ -1100,29 +1191,51 @@
         actionsDiv.innerHTML = btns;
 
         const rect = anchorEl.getBoundingClientRect();
-        const chatRect = document.querySelector('.chat-container').getBoundingClientRect();
-        const minLeft = chatRect.left + 8;
-        const maxRight = chatRect.right - 8;
+        const containerEl = document.querySelector('.chat-container');
+        const containerRect = containerEl ? containerEl.getBoundingClientRect() : { left: 0, right: window.innerWidth, top: 0, bottom: window.innerHeight };
+        const headerEl = document.querySelector('.chat-header');
+        const inputAreaEl = document.querySelector('.chat-input-area');
+        const replyBarEl = document.getElementById('replyBar');
+
+        const pad = 8;
+        const minLeft = Math.max(pad, containerRect.left + pad);
+        const maxRight = Math.min(window.innerWidth - pad, containerRect.right - pad);
 
         menu.classList.add('open');
         menu.style.visibility = 'hidden';
         menu.style.left = minLeft + 'px';
-        menu.style.top = '12px';
+        menu.style.top = (containerRect.top + pad) + 'px';
 
         const menuRect = menu.getBoundingClientRect();
         let leftPos = rect.left + (rect.width / 2) - (menuRect.width / 2);
-        if (leftPos < minLeft) leftPos = minLeft;
         if (leftPos + menuRect.width > maxRight) leftPos = maxRight - menuRect.width;
+        if (leftPos < minLeft) leftPos = minLeft;
 
-        const headerHeight = document.querySelector('.chat-header').getBoundingClientRect().bottom + 6;
+        const minTop = Math.max(pad, (headerEl ? headerEl.getBoundingClientRect().bottom : containerRect.top) + 6);
+        let bottomLimit = containerRect.bottom - pad;
+        if (replyBarEl && replyBarEl.style.display === 'flex') {
+            bottomLimit = Math.min(bottomLimit, replyBarEl.getBoundingClientRect().top);
+        }
+        if (inputAreaEl) {
+            bottomLimit = Math.min(bottomLimit, inputAreaEl.getBoundingClientRect().top);
+        }
+        const maxTop = Math.max(minTop, bottomLimit - menuRect.height - 6);
+
         let topPos = rect.top - menuRect.height - 8;
-        if (topPos < headerHeight) {
+        if (topPos < minTop) {
             topPos = rect.bottom + 8;
+        }
+        if (topPos > maxTop) {
+            topPos = maxTop;
+        }
+        if (topPos < minTop) {
+            topPos = minTop;
         }
 
         menu.style.left = Math.round(leftPos) + 'px';
         menu.style.top = Math.round(topPos) + 'px';
         menu.style.visibility = 'visible';
+        restoreKeyboardFocusIfNeeded();
         if (navigator.vibrate) navigator.vibrate(22);
     }
 
@@ -1143,8 +1256,10 @@
         let isHorizontalSwipe = false;
         let triggeredSwipe = false;
         let longPressTimer = null;
+        let menuOpenedAt = 0;
+        let suppressNextClick = false;
         const SWIPE_THRESHOLD = 62;
-        const LONG_PRESS_MS = 450;
+        const LONG_PRESS_MS = 380;
         const hintEl = wrapper.querySelector('.swipe-reply-hint');
         const boxEl = wrapper.querySelector('.message-box') || wrapper;
 
@@ -1156,17 +1271,21 @@
         }
 
         function onStart(clientX, clientY) {
+            preserveKeyboardOnAction(800);
             startX = clientX;
             startY = clientY;
             currentDx = 0;
             isTracking = true;
             isHorizontalSwipe = false;
             triggeredSwipe = false;
+            suppressNextClick = false;
 
             clearLongPress();
             if (msgData.text !== '🚫 This message was deleted') {
                 longPressTimer = setTimeout(() => {
-                    if (isTracking && !isHorizontalSwipe && Math.abs(currentDx) < 8) {
+                    if (isTracking && !isHorizontalSwipe && Math.abs(currentDx) < 12) {
+                        menuOpenedAt = Date.now();
+                        suppressNextClick = true;
                         openLongPressMenu(msgData, boxEl);
                     }
                 }, LONG_PRESS_MS);
@@ -1178,12 +1297,12 @@
             const dx = clientX - startX;
             const dy = clientY - startY;
 
-            if (Math.abs(dx) > 9 || Math.abs(dy) > 9) {
+            if (Math.abs(dx) > 14 || Math.abs(dy) > 14) {
                 clearLongPress();
             }
 
             if (!isHorizontalSwipe) {
-                if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+                if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3) {
                     isHorizontalSwipe = true;
                     closeLongPressMenu();
                     wrapper.classList.add('swiping');
@@ -1226,7 +1345,12 @@
                 wrapper.style.transition = '';
             }, 190);
 
+            if (Date.now() - menuOpenedAt < 450) {
+                restoreKeyboardFocusIfNeeded();
+            }
+
             if (isHorizontalSwipe && currentDx >= SWIPE_THRESHOLD) {
+                suppressNextClick = true;
                 if (e && e.cancelable) e.preventDefault();
                 setReply(msgData.user, msgData.text || (msgData.image ? '📷 Photo' : ''), msgData.id);
             }
@@ -1234,59 +1358,74 @@
             isHorizontalSwipe = false;
         }
 
-        wrapper.addEventListener('touchstart', (e) => {
-            if (e.touches && e.touches.length === 1) {
-                onStart(e.touches[0].clientX, e.touches[0].clientY);
+        wrapper.addEventListener('click', (e) => {
+            if (e.target && (e.target.closest('#longPressMenu') || e.target.closest('.reply-preview-box'))) return;
+            e.stopPropagation();
+            if (suppressNextClick || (Date.now() - menuOpenedAt < 380)) {
+                suppressNextClick = false;
+                restoreKeyboardFocusIfNeeded();
+                return;
             }
-        }, { passive: true });
+            closeLongPressMenu();
+        });
 
-        wrapper.addEventListener('touchmove', (e) => {
-            if (e.touches && e.touches.length === 1) {
-                onMove(e.touches[0].clientX, e.touches[0].clientY, e);
-            }
-        }, { passive: false });
+        wrapper.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            if (e.target && e.target.closest('.reply-preview-box')) return;
+            onStart(e.clientX, e.clientY);
+        });
 
-        wrapper.addEventListener('touchend', (e) => onEnd(e));
-        wrapper.addEventListener('touchcancel', () => {
+        wrapper.addEventListener('pointermove', (e) => {
+            if (!isTracking) return;
+            onMove(e.clientX, e.clientY, e);
+        });
+
+        wrapper.addEventListener('pointerup', (e) => {
+            if (isTracking) onEnd(e);
+        });
+
+        wrapper.addEventListener('pointercancel', (e) => {
             clearLongPress();
-            isTracking = false;
-            wrapper.classList.remove('swiping');
-            wrapper.style.transform = 'translateX(0px)';
+            if (isTracking) onEnd(e);
         });
 
         wrapper.addEventListener('contextmenu', (e) => {
             e.preventDefault();
+            e.stopPropagation();
             if (msgData.text !== '🚫 This message was deleted') {
+                menuOpenedAt = Date.now();
+                suppressNextClick = true;
                 openLongPressMenu(msgData, boxEl);
             }
-        });
-
-        wrapper.addEventListener('mousedown', (e) => {
-            if (e.button !== 0 || e.target.closest('.reply-preview-box')) return;
-            onStart(e.clientX, e.clientY);
-
-            function handleMouseMove(ev) {
-                onMove(ev.clientX, ev.clientY, ev);
-            }
-            function handleMouseUp(ev) {
-                window.removeEventListener('mousemove', handleMouseMove);
-                window.removeEventListener('mouseup', handleMouseUp);
-                onEnd(ev);
-            }
-            window.addEventListener('mousemove', handleMouseMove);
-            window.addEventListener('mouseup', handleMouseUp);
         });
     }
 
     function setReply(user, text, msgId = '') {
+        preserveKeyboardOnAction(800);
         selectedReply = { id: msgId, user, text };
         document.getElementById('replyUser').innerText = user;
         document.getElementById('replyText').innerText = text;
         replyBar.style.display = 'flex';
         msgInput.focus({ preventScroll: true });
+        syncViewportHeight();
     }
 
-    function cancelReply() { selectedReply = null; replyBar.style.display = 'none'; }
+    function cancelReply() {
+        const wasInputFocused = document.activeElement === msgInput || Date.now() < activeKeyboardLockUntil;
+        selectedReply = null;
+        replyBar.style.display = 'none';
+        if (wasInputFocused) {
+            preserveKeyboardOnAction(700);
+            msgInput.focus({ preventScroll: true });
+            requestAnimationFrame(() => {
+                syncViewportHeight();
+                restoreKeyboardFocusIfNeeded();
+            });
+            setTimeout(() => {
+                syncViewportHeight();
+            }, 60);
+        }
+    }
 
     function editMessage(id, oldText) {
         const newText = prompt("Edit Message:", oldText);
@@ -1299,6 +1438,7 @@
     function sendMessage() {
         const text = msgInput.value.trim();
         if (text === "") return;
+        preserveKeyboardOnAction(800);
         socket.emit('chatMessage', { user: myUsername, text: text, image: '', replyTo: selectedReply });
         msgInput.value = '';
         cancelReply();
@@ -1322,6 +1462,8 @@
 
     socket.on('hideTyping', () => { typingIndicator.style.display = 'none'; });
     function scrollToBottom() { chatBox.scrollTop = chatBox.scrollHeight; }
+
+    syncViewportHeight();
 </script>
 
 </body>
