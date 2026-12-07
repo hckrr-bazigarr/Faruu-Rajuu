@@ -197,11 +197,16 @@ io.on('connection', async (socket) => {
         try {
             const message = await Message.findOne({ id });
             if (message) {
-                if (!message.reactions) message.reactions = {};
-                if (message.reactions[user] === emoji) {
-                    delete message.reactions[user];
+                if (!message.reactions || typeof message.reactions !== 'object' || Array.isArray(message.reactions)) {
+                    message.reactions = {};
+                }
+                const cleanEmoji = String(emoji || '').trim();
+                const cleanUser = String(user || '').trim();
+                if (!cleanUser || !cleanEmoji) return;
+                if (message.reactions[cleanUser] === cleanEmoji) {
+                    delete message.reactions[cleanUser];
                 } else {
-                    message.reactions[user] = emoji;
+                    message.reactions[cleanUser] = cleanEmoji;
                 }
                 message.markModified('reactions');
                 await message.save();
